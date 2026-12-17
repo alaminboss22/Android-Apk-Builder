@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">AI MATRIX</string>
+    <string name="app_tagline">One Matrix. Many Possibilities.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_studios">Studios</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_admin">Admin</string>
+    <string name="guest_mode_label">Guest Mode Active</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="copy">Copy</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="hero_banner_desc">AI MATRIX hero banner</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_start">Get Started</string>
+    <string name="onboarding_title">Welcome to AI MATRIX</string>
+    <string name="onboarding_subtitle">One unified platform for multi-model chat, image, voice, coding, research, and document analysis.</string>
+    <string name="high_thinking_label">High Thinking</string>
+    <string name="multi_model_label">Multi-Model Compare</string>
+    <string name="temp_chat_label">Temporary Chat</string>
+    <string name="send_prompt_hint">Write your prompt or question...</string>
+    <string name="empty_chat_title">Start a new AI conversation</string>
+    <string name="empty_chat_subtitle">Pick any model or compare multiple models side by side.</string>
+    <string name="loading_generating">Generating response...</string>
+    <string name="offline_warning">No internet connection. Check connectivity for cloud AI calls.</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">AI MATRIX</string>
+    <string name="app_tagline">One Matrix. Many Possibilities.</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_chat">চ্যাট</string>
+    <string name="nav_studios">স্টুডিও</string>
+    <string name="nav_tools">টুলস</string>
+    <string name="nav_admin">অ্যাডমিন</string>
+    <string name="guest_mode_label">গেস্ট মোড সক্রিয়</string>
+    <string name="sign_in_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="sign_out">সাইন আউট</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="delete">মুছুন</string>
+    <string name="copy">কপি</string>
+    <string name="copied_to_clipboard">ক্লিপবোর্ডে কপি হয়েছে</string>
+    <string name="hero_banner_desc">এআই ম্যাট্রিক্স হিরো ব্যানার</string>
+    <string name="onboarding_skip">এড়িয়ে যান</string>
+    <string name="onboarding_start">শুরু করুন</string>
+    <string name="onboarding_title">AI MATRIX-এ স্বাগতম</string>
+    <string name="onboarding_subtitle">একটি অ্যাপেই একাধিক AI মডেল, ইমেজ, ভয়েস, কোডিং, রিসার্চ ও ডকুমেন্ট অ্যানালাইসিস।</string>
+    <string name="high_thinking_label">গভীর চিন্তা (High Thinking)</string>
+    <string name="multi_model_label">মাল্টি-মডেল তুলনা</string>
+    <string name="temp_chat_label">টেম্পোরারি চ্যাট</string>
+    <string name="send_prompt_hint">আপনার প্রশ্ন বা প্রম্পট লিখুন...</string>
+    <string name="empty_chat_title">নতুন AI কথোপকথন শুরু করুন</string>
+    <string name="empty_chat_subtitle">যেকোনো মডেল বেছে নিন অথবা মাল্টি-মডেল মোডে একসাথে উত্তর দেখুন।</string>
+    <string name="loading_generating">উত্তর তৈরি হচ্ছে...</string>
+    <string name="offline_warning">ইন্টারনেট সংযোগ নেই। অনলাইন AI কলের জন্য সংযোগ পরীক্ষা করুন।</string>
+</resources>

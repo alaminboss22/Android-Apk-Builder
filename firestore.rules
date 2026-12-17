@@ -1,0 +1,263 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'alaminboss2274@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- VALIDATION HELPERS ---
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['userId', 'email', 'role', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'email', 'role', 'createdAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.role in ['SUPER_ADMIN', 'MODERATOR'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidProviderConfig(data) {
+      return data.keys().hasAll(['name', 'providerType', 'baseUrl', 'enabled', 'defaultProvider', 'updatedBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'providerType', 'baseUrl', 'enabled', 'defaultProvider', 'updatedBy', 'createdAt', 'updatedAt']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.providerType in ['GEMINI', 'OPENAI', 'CLAUDE', 'GROQ', 'DEEPSEEK', 'MISTRAL', 'HUGGINGFACE', 'CUSTOM'] &&
+             data.baseUrl is string && data.baseUrl.size() <= 300 &&
+             data.enabled is bool &&
+             data.defaultProvider is bool &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAiModel(data) {
+      return data.keys().hasAll(['providerId', 'modelId', 'displayName', 'category', 'enabled', 'supportsVision', 'supportsThinking', 'updatedBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['providerId', 'modelId', 'displayName', 'category', 'enabled', 'supportsVision', 'supportsThinking', 'updatedBy', 'createdAt', 'updatedAt']) &&
+             data.providerId is string && data.providerId.size() >= 1 && data.providerId.size() <= 128 &&
+             data.modelId is string && data.modelId.size() >= 1 && data.modelId.size() <= 100 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.category in ['CHAT', 'REASONING', 'IMAGE', 'VIDEO', 'VOICE', 'CODING', 'RESEARCH', 'DOCUMENT'] &&
+             data.enabled is bool &&
+             data.supportsVision is bool &&
+             data.supportsThinking is bool &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasAll(['appName', 'tagline', 'defaultProviderId', 'defaultModelId', 'maintenanceMode', 'allowGuestMode', 'rateLimitPerMinute', 'updatedBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['appName', 'tagline', 'defaultProviderId', 'defaultModelId', 'maintenanceMode', 'allowGuestMode', 'rateLimitPerMinute', 'updatedBy', 'createdAt', 'updatedAt']) &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+             data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 120 &&
+             data.defaultProviderId is string && data.defaultProviderId.size() >= 1 && data.defaultProviderId.size() <= 128 &&
+             data.defaultModelId is string && data.defaultModelId.size() >= 1 && data.defaultModelId.size() <= 100 &&
+             data.maintenanceMode is bool &&
+             data.allowGuestMode is bool &&
+             data.rateLimitPerMinute is int && data.rateLimitPerMinute >= 1 && data.rateLimitPerMinute <= 1000 &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserApiConfig(data, userId) {
+      return data.keys().hasAll(['userId', 'providerName', 'providerType', 'baseUrl', 'modelName', 'maskedKey', 'enabled', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'providerName', 'providerType', 'baseUrl', 'modelName', 'maskedKey', 'enabled', 'createdAt', 'updatedAt']) &&
+             data.userId == userId &&
+             data.providerName is string && data.providerName.size() >= 1 && data.providerName.size() <= 60 &&
+             data.providerType is string && data.providerType.size() >= 1 && data.providerType.size() <= 40 &&
+             data.baseUrl is string && data.baseUrl.size() >= 1 && data.baseUrl.size() <= 300 &&
+             data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 100 &&
+             data.maskedKey is string && data.maskedKey.size() >= 1 && data.maskedKey.size() <= 40 &&
+             data.enabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCloudConversation(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'modelId', 'providerName', 'previewText', 'messageCount', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'title', 'modelId', 'providerName', 'previewText', 'messageCount', 'createdAt', 'updatedAt']) &&
+             data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.modelId is string && data.modelId.size() >= 1 && data.modelId.size() <= 100 &&
+             data.providerName is string && data.providerName.size() >= 1 && data.providerName.size() <= 60 &&
+             data.previewText is string && data.previewText.size() <= 500 &&
+             data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 5000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCloudMessage(data, userId) {
+      return data.keys().hasAll(['userId', 'role', 'content', 'modelId', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'role', 'content', 'modelId', 'createdAt']) &&
+             data.userId == userId &&
+             data.role in ['user', 'model', 'system'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 20000 &&
+             data.modelId is string && data.modelId.size() >= 1 && data.modelId.size() <= 100 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUsageLog(data) {
+      return data.keys().hasAll(['userId', 'module', 'provider', 'model', 'estimatedTokens', 'status', 'latencyMs', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'module', 'provider', 'model', 'estimatedTokens', 'status', 'latencyMs', 'createdAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.module in ['CHAT', 'IMAGE', 'VIDEO', 'VOICE', 'CODING', 'RESEARCH', 'DOCUMENT'] &&
+             data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 60 &&
+             data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
+             data.estimatedTokens is int && data.estimatedTokens >= 0 && data.estimatedTokens <= 500000 &&
+             data.status in ['SUCCESS', 'ERROR'] &&
+             data.latencyMs is int && data.latencyMs >= 0 && data.latencyMs <= 300000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidId(adminUid) &&
+                       incoming().userId == adminUid &&
+                       isValidAdminUser(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(adminUid) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidAdminUser(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    match /providers/{providerId} {
+      allow get: if isSignedIn() && isValidId(providerId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(providerId) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidProviderConfig(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(providerId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidProviderConfig(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'providerType', 'baseUrl', 'enabled', 'defaultProvider', 'updatedBy', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(providerId);
+    }
+
+    match /models/{modelId} {
+      allow get: if isSignedIn() && isValidId(modelId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(modelId) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidAiModel(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(modelId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidAiModel(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['providerId', 'modelId', 'displayName', 'category', 'enabled', 'supportsVision', 'supportsThinking', 'updatedBy', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(modelId);
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidId(settingId) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidAppSettings(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(settingId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidAppSettings(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'tagline', 'defaultProviderId', 'defaultModelId', 'maintenanceMode', 'allowGuestMode', 'rateLimitPerMinute', 'updatedBy', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /users/{userId}/user_api_configs/{configId} {
+      allow get: if isOwner(userId) && isValidId(configId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       isValidUserApiConfig(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserApiConfig(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['providerName', 'providerType', 'baseUrl', 'modelName', 'maskedKey', 'enabled', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(configId);
+    }
+
+    match /users/{userId}/conversations/{conversationId} {
+      allow get: if isOwner(userId) && isValidId(conversationId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(conversationId) &&
+                       isValidCloudConversation(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(conversationId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidCloudConversation(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'modelId', 'providerName', 'previewText', 'messageCount', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(conversationId);
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)) &&
+                         isValidCloudMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+
+    match /usage_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(logId) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidUsageLog(incoming());
+      allow update, delete: if isAdmin() && isValidId(logId);
+    }
+  }
+}

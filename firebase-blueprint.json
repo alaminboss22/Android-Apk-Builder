@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator identity for AI MATRIX.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the admin." },
+        "email": { "type": "string", "description": "Verified admin email." },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "MODERATOR"], "description": "Admin role." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "email", "role", "createdAt"]
+    },
+    "AiProviderConfig": {
+      "title": "AiProviderConfig",
+      "description": "Global AI provider catalog entry managed by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "providerType": { "type": "string", "enum": ["GEMINI", "OPENAI", "CLAUDE", "GROQ", "DEEPSEEK", "MISTRAL", "HUGGINGFACE", "CUSTOM"] },
+        "baseUrl": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "defaultProvider": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "providerType", "baseUrl", "enabled", "defaultProvider", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "AiModelEntry": {
+      "title": "AiModelEntry",
+      "description": "Global AI model entry managed by admins.",
+      "type": "object",
+      "properties": {
+        "providerId": { "type": "string" },
+        "modelId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "category": { "type": "string", "enum": ["CHAT", "REASONING", "IMAGE", "VIDEO", "VOICE", "CODING", "RESEARCH", "DOCUMENT"] },
+        "enabled": { "type": "boolean" },
+        "supportsVision": { "type": "boolean" },
+        "supportsThinking": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerId", "modelId", "displayName", "category", "enabled", "supportsVision", "supportsThinking", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application, branding, and rate-limit settings.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "defaultProviderId": { "type": "string" },
+        "defaultModelId": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "allowGuestMode": { "type": "boolean" },
+        "rateLimitPerMinute": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "tagline", "defaultProviderId", "defaultModelId", "maintenanceMode", "allowGuestMode", "rateLimitPerMinute", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "UserApiConfig": {
+      "title": "UserApiConfig",
+      "description": "User custom OpenAI-compatible provider metadata (raw secret stays device-local).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "providerType": { "type": "string" },
+        "baseUrl": { "type": "string" },
+        "modelName": { "type": "string" },
+        "maskedKey": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "providerName", "providerType", "baseUrl", "modelName", "maskedKey", "enabled", "createdAt", "updatedAt"]
+    },
+    "CloudConversation": {
+      "title": "CloudConversation",
+      "description": "Synced user AI conversation metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "modelId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "previewText": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "modelId", "providerName", "previewText", "messageCount", "createdAt", "updatedAt"]
+    },
+    "CloudMessage": {
+      "title": "CloudMessage",
+      "description": "Individual message inside a cloud-synced conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model", "system"] },
+        "content": { "type": "string" },
+        "modelId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "content", "modelId", "createdAt"]
+    },
+    "UsageLog": {
+      "title": "UsageLog",
+      "description": "AI request and token usage telemetry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "module": { "type": "string", "enum": ["CHAT", "IMAGE", "VIDEO", "VOICE", "CODING", "RESEARCH", "DOCUMENT"] },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "estimatedTokens": { "type": "integer" },
+        "status": { "type": "string", "enum": ["SUCCESS", "ERROR"] },
+        "latencyMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "module", "provider", "model", "estimatedTokens", "status", "latencyMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin directory for server-side RBAC."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/AiProviderConfig" },
+      "description": "Global AI provider definitions."
+    },
+    "/models/{modelId}": {
+      "schema": { "$ref": "#/entities/AiModelEntry" },
+      "description": "Global AI model directory."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global app configuration and branding settings."
+    },
+    "/users/{userId}/user_api_configs/{configId}": {
+      "schema": { "$ref": "#/entities/UserApiConfig" },
+      "description": "User-isolated custom API provider metadata."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/CloudConversation" },
+      "description": "User-isolated cloud-synced chat conversations."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CloudMessage" },
+      "description": "Messages inside a user-isolated conversation."
+    },
+    "/usage_logs/{logId}": {
+      "schema": { "$ref": "#/entities/UsageLog" },
+      "description": "AI usage and token tracking logs."
+    }
+  }
+}

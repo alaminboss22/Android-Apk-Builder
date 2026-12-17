@@ -1,0 +1,6 @@
+{
+  "name": "AI MATRIX",
+  "description": "All-in-One Multi-AI Android application in Bengali featuring AI Chat, Image/Voice/Coding/Research/Document Studios, Custom Multi-Provider API Router, and Firebase Admin Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
