@@ -1,0 +1,97 @@
+name: Android Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Build output"
+        required: true
+        type: choice
+        options:
+          - apk
+          - aab
+        default: apk
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: ${{ inputs.build_type }}
+      ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/release.keystore
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check Android project files
+        shell: bash
+        run: |
+          if [ ! -f ./gradlew ]; then
+            echo "::error::Android project not found: gradlew is missing from the repository root."
+            exit 1
+          fi
+          if [ ! -d ./app ]; then
+            echo "::error::Expected an app/ module. Update the workflow paths for your module."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Check signing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Decode keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          test -s "$ANDROID_KEYSTORE_FILE"
+
+      - name: Build release APK
+        if: env.BUILD_TYPE == 'apk'
+        run: ./gradlew assembleRelease
+
+      - name: Build release AAB
+        if: env.BUILD_TYPE == 'aab'
+        run: ./gradlew bundleRelease
+
+      - name: Upload APK
+        if: env.BUILD_TYPE == 'apk'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload AAB
+        if: env.BUILD_TYPE == 'aab'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
